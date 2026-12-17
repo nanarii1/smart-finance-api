@@ -1,5 +1,7 @@
 # Smart Finance API
 
+![Java](https://img.shields.io/badge/Java-ED8B00?style=flat-square) ![Spring%20Boot](https://img.shields.io/badge/Spring%20Boot-6DB33F?style=flat-square) [![CI](https://github.com/nanarii1/smart-finance-api/actions/workflows/test.yml/badge.svg)](https://github.com/nanarii1/smart-finance-api/actions/workflows/test.yml)
+
 A local-first personal finance REST API designed to demonstrate backend engineering, SQL persistence and precise financial arithmetic.
 
 **Java 21 · Spring Boot · JDBC · PostgreSQL · Maven**
@@ -10,6 +12,11 @@ A local-first personal finance REST API designed to demonstrate backend engineer
 - List transactions by month; calculate income, expenses, balance and expense breakdown.
 - Delete a transaction by ID; validate input and use parameterized SQL.
 - PostgreSQL persists records; Docker Compose creates a local database.
+
+
+### Paginated transaction listing
+
+`GET /api/transactions?month=2026-01&page=0&size=20&category=food` returns an ordered page of matching records. Page starts at zero; size defaults to 50 (maximum 100). Category is case-insensitive. The monthly summary remains independent of pagination.
 
 ## Architecture
 

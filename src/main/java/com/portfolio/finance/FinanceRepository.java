@@ -27,5 +27,16 @@ public class FinanceRepository {
             (r, n) -> new Transaction(r.getLong("id"), r.getString("kind"), r.getString("category"), r.getBigDecimal("amount"), r.getDate("occurred_on").toLocalDate()),
             Date.valueOf(month.atDay(1)), Date.valueOf(month.plusMonths(1).atDay(1)));
     }
+    public List<Transaction> findPage(YearMonth month, String category, int page, int size) {
+        var sql = "SELECT id, kind, category, amount, occurred_on FROM transactions WHERE occurred_on >= ? AND occurred_on < ?";
+        var params = new java.util.ArrayList<Object>();
+        params.add(Date.valueOf(month.atDay(1)));
+        params.add(Date.valueOf(month.plusMonths(1).atDay(1)));
+        if (category != null) { sql += " AND category = ?"; params.add(category); }
+        sql += " ORDER BY occurred_on, id LIMIT ? OFFSET ?";
+        params.add(size);
+        params.add((long)page * size);
+        return jdbc.query(sql, (r,n) -> new Transaction(r.getLong("id"),r.getString("kind"),r.getString("category"),r.getBigDecimal("amount"),r.getDate("occurred_on").toLocalDate()),params.toArray());
+    }
     public boolean delete(long id) { return jdbc.update("DELETE FROM transactions WHERE id = ?", id) == 1; }
 }

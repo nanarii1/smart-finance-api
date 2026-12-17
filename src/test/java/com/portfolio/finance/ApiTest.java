@@ -25,6 +25,14 @@ class ApiTest {
         mvc.perform(get("/api/summary?month=2026-02"))
             .andExpect(status().isOk()).andExpect(jsonPath("$.balance").value(0));
         mvc.perform(get("/api/summary?month=wrong")).andExpect(status().isBadRequest());
+        mvc.perform(get("/api/transactions?month=2026-01&page=0&size=1"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1));
+        mvc.perform(get("/api/transactions?month=2026-01&category=FOOD&page=0&size=1"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$[0].category").value("food"));
+        mvc.perform(get("/api/transactions?month=2026-01&category=food&page=1&size=1"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
+        mvc.perform(get("/api/transactions?month=2026-01&size=0")).andExpect(status().isBadRequest());
+        mvc.perform(get("/api/transactions?month=2026-01&page=-1")).andExpect(status().isBadRequest());
         mvc.perform(delete("/api/transactions/9999")).andExpect(status().isNotFound());
     }
 }

@@ -15,7 +15,17 @@ public class FinanceController {
     @ResponseStatus(HttpStatus.CREATED)
     public Transaction create(@RequestBody Transaction input) { return repository.add(input); }
     @GetMapping("/transactions")
-    public List<Transaction> list(@RequestParam String month) { return repository.find(parseMonth(month)); }
+    public List<Transaction> list(@RequestParam String month,
+            @RequestParam(defaultValue="0") int page,
+            @RequestParam(defaultValue="50") int size,
+            @RequestParam(required=false) String category) {
+        if (page < 0 || size < 1 || size > 100) throw new IllegalArgumentException("page must be >= 0 and size must be 1–100");
+        if (category != null) {
+            category = category.strip().toLowerCase(java.util.Locale.ROOT);
+            if (category.isEmpty() || category.length() > 80) throw new IllegalArgumentException("Invalid category");
+        }
+        return repository.findPage(parseMonth(month), category, page, size);
+    }
     @GetMapping("/summary")
     public MonthlySummary summary(@RequestParam String month) { return MonthlySummary.from(repository.find(parseMonth(month))); }
     @DeleteMapping("/transactions/{id}")
